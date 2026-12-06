@@ -4,17 +4,17 @@ A visual tool for viewing and editing volleyball player rotations across differe
 
 **Live demo:**
 - **Viewer:** [https://volleyball-rotations.com](https://volleyball-rotations.com)
-- **Editor:** [https://volleyball-rotations.com/editor.html](https://volleyball-rotations.com/editor.html)
-- **Learn:** [https://volleyball-rotations.com/learn.html](https://volleyball-rotations.com/learn.html)
-- **Quiz:** [https://volleyball-rotations.com/quiz.html](https://volleyball-rotations.com/quiz.html)
+- **Editor:** [https://volleyball-rotations.com/editor](https://volleyball-rotations.com/editor)
+- **Learn:** [https://volleyball-rotations.com/learn](https://volleyball-rotations.com/learn)
+- **Quiz:** [https://volleyball-rotations.com/quiz](https://volleyball-rotations.com/quiz)
 
 ## Overview
 
-The app has four parts:
+The app has four parts, plus guide pages:
 
-- **Viewer** (`index.html`) - Interactive court display for reviewing rotations during practice or games
+- **Viewer** (`index.html`) - Interactive court display for reviewing rotations during practice or games, with an optional 3D court
 - **Editor** (`editor.html`) - Drag-and-drop editor for creating and modifying rotation files
-- **Learn** (`learn.html`) - Guide to volleyball rotations, player roles, court zones, overlap rules (FIVB 7.4), and the libero — verified against the FIVB 2025-2028 rulebook
+- **Learn** (`learn.html`) - Hub for volleyball rotations, player roles, court zones, overlap rules (FIVB 7.4), and the libero — verified against the FIVB 2025-2028 rulebook. It links to the guide pages: `5-1-rotation.html`, `4-2-rotation.html`, `6-2-rotation.html`, `serve-receive.html` and `overlap-rules.html`
 - **Quiz** (`quiz.html`) - Interactive rules quiz with 117 questions across General Rules and Rotations categories. Randomised per session, answer locking with FIVB rule references, score tiers (Bronze/Silver/Gold), and downloadable PDF diploma
 
 All pages run entirely in the browser with no server or dependencies required. Just open the HTML files directly or host them on any static server (GitHub Pages, etc.).
@@ -23,7 +23,7 @@ All pages run entirely in the browser with no server or dependencies required. J
 
 The viewer displays player positions on a volleyball court for any combination of:
 
-- **System** - The offensive system. Available systems: 5-1, 4-2, 4-2-L-Setter, 4-2-L-Middle, 6-2. Select from the dropdown at the top.
+- **System** - The offensive system. Available systems: 5-1, 4-2, 6-2. Select from the dropdown at the top.
 - **Mode** - Serving or Receiving
 - **Phase** - The stage of play (Base, Serve/Pass, Set, Attack, Switch). Available phases vary by mode and system.
 - **Setter position** - Which rotation the team is in (zones 1-6). The 2x3 grid at the bottom mirrors the court layout.
@@ -32,7 +32,7 @@ The viewer displays player positions on a volleyball court for any combination o
 
 | Control | Location | Description |
 |---------|----------|-------------|
-| System dropdown | Top bar | Switch between rotation systems |
+| System dropdown | Title row | Switch between rotation systems |
 | Serving / Receiving | Below the court | Toggle between modes |
 | Phase buttons | Below the court | Select the phase of play |
 | Zone grid (1-6) | Bottom bar | Select which rotation (setter position) |
@@ -40,8 +40,13 @@ The viewer displays player positions on a volleyball court for any combination o
 | Play | Bottom left of the court | Steps through the phases of the current mode |
 | 2D / 3D | Top right of the court | Switches between the flat court and an optional 3D court (drag to look around, pinch to zoom) |
 | `?` | Title row | Opens the help panel |
+| PDF | Beside the system name | Downloads the printable cheat sheet (5-1 and 6-2) |
 
 Click any player to follow them: the other players dim and only that player's movement arrow is shown. Click the player again, or the floor, to clear.
+
+### Sharing a view
+
+The address bar keeps the current view, so a link opens the court exactly as you see it, for example `https://volleyball-rotations.com/?system=5-1&zone=3&mode=receiving&phase=pass`. Add `&view=3d` to open it on the 3D court.
 
 ## Editor
 
@@ -102,7 +107,7 @@ Each unique combination of mode + phase + setter zone is one "slot" that needs p
 Since there are many combinations to fill in (e.g., 8 phases x 6 zones = 48 slots for a typical 5-1), the editor includes a completion tracker to help you keep track of your progress:
 
 1. Set up positions for a mode + phase + zone combination
-2. Click **Mark Done** to mark that slot as complete
+2. Click the **✓** button to mark that slot as complete
 3. The zone button turns green with a checkmark
 4. When all 6 zones in a phase are done, the phase button turns green
 5. The **progress counter** shows how many slots are done out of the total
@@ -230,29 +235,43 @@ python -m http.server 8000
 npx serve
 ```
 
-Then open `http://localhost:8000`.
+Then open `http://localhost:8000`. The live site serves pages without the `.html` extension (`/editor`); on a simple local server, use the file names (`/editor.html`).
 
 ## Project structure
 
 ```
 index.html              Viewer app
 editor.html             Editor app
-learn.html              Learn page (rotation guide)
+learn.html              Learn hub
+5-1-rotation.html       Guide pages (5-1, 4-2, 6-2, serve receive, overlap rules)
+4-2-rotation.html
+6-2-rotation.html
+serve-receive.html
+overlap-rules.html
 quiz.html               Rules quiz with diploma generation
-css/glass-shared.css    Shared glassmorphism design tokens and components
+css/glass-shared.css    Shared design tokens and components
 css/styles.css          Viewer styles
+css/content.css         Guide page styles
 js/app.js               Viewer logic
+js/court-floor.js       Hardwood 2D court (viewer and editor)
+js/arrow-routing.js     Movement arrow routing
+js/court3d.js           Optional 3D court (loaded only when 3D is opened)
 js/editor.js            Editor logic
 js/quiz.js              Quiz logic
+assets/
+  vendor/               three.js r128 for the 3D court
+  fonts/                Certificate fonts
+  logo/                 Logo and icons
+  *-cheat-sheet.pdf     Printable 5-1 and 6-2 cheat sheets
 data/
   quiz-questions.json   117 quiz questions (General Rules + Rotations)
 rotations/
-  systems.json          List of available rotation systems
+  systems.json          List of rotation systems shown in the viewer
   5-1.json              5-1 system rotation data
   4-2.json              4-2 system rotation data
-  4-2-L-Setter.json     4-2 with libero replacing back-row setter
-  4-2-L-Middle.json     4-2 with libero replacing back-row middle
   6-2.json              6-2 system rotation data
+  4-2-L-Setter.json     4-2 with libero replacing back-row setter (not listed in systems.json)
+  4-2-L-Middle.json     4-2 with libero replacing back-row middle (not listed in systems.json)
 tools/
   validate-rotation.js  FIVB overlap rule validator for rotation files
   5-1-analysis.md       Coordinate system and 5-1 pattern analysis
