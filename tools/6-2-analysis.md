@@ -142,5 +142,7 @@ The uneven spots in 5-1 keys 4 and 2 do not carry over, because those keys are n
 ## 8. Verification
 
 - `node tools/validate-rotation.js rotations/6-2.json`: all checks pass (2026-12-07).
+- `node tools/check-rules.js`: the rule self-test passes; it fails if any rotation file has a fault or a
+  tight pair.
 - `node tools/position-tables.js rotations/6-2.json`: prints the tables above plus the phases that
   are summarised by role here.

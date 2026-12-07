@@ -114,9 +114,16 @@ Since there are many combinations to fill in (e.g., 8 phases x 6 zones = 48 slot
 
 Completion state is saved in your browser's localStorage and persists across page reloads. It is editor-only metadata and is not included in exported files.
 
-### FIVB overlap validation
+### FIVB position checks
 
-The editor validates player positions against FIVB Rule 7.4 overlap rules in real time. During phases where overlap applies (receivingBase and receivingPass), any violation is highlighted with a red indicator showing which rule is broken. This helps ensure your formations are legal before exporting.
+The editor checks player positions against the FIVB rules as you drag:
+
+- **Overlap (Rule 7.4).** In the receiving Base and Pass phases, a player on the wrong side of the player in front of or behind them, or of another player in the same row, is listed as a fault with its rule number.
+- **Tight.** Two players who are legal but level or within 30 cm get one grey "Tight" line. The rule judges feet and sets no distance; the editor only knows one point per player.
+- **Inside the court (Rule 7.4).** At the service hit every player except the server must be inside the court.
+- **Libero (Rules 19.3.1.1 and 19.3.1.3).** In any phase, a libero standing in for a front-row player or for the server is a fault.
+
+The same rules run from the command line (`node tools/validate-rotation.js rotations/5-1.json`). They live in one file, `js/rotation-rules.js`, and are written out in `tools/positioning-reference.md`.
 
 ### Copy positions
 
@@ -257,6 +264,7 @@ js/court-floor.js       Hardwood 2D court (viewer and editor)
 js/arrow-routing.js     Movement arrow routing
 js/court3d.js           Optional 3D court (loaded only when 3D is opened)
 js/editor.js            Editor logic
+js/rotation-rules.js    Position rules (FIVB 7.4, libero), shared by the editor and the tools
 js/quiz.js              Quiz logic
 assets/
   vendor/               three.js r128 for the 3D court
@@ -273,9 +281,10 @@ rotations/
   4-2-L-Setter.json     4-2 with libero replacing back-row setter (not listed in systems.json)
   4-2-L-Middle.json     4-2 with libero replacing back-row middle (not listed in systems.json)
 tools/
-  validate-rotation.js  FIVB overlap rule validator for rotation files
+  validate-rotation.js  Checks a rotation file against the position rules
+  check-rules.js        Self-test for the position rules and the rotation files
   position-tables.js    Prints a rotation file as role-grouped position tables
-  positioning-reference.md  Coordinates, phases, FIVB 7.4 and role spots shared by all systems
+  positioning-reference.md  Coordinates, phases, the position rules and role spots shared by all systems
   5-1-analysis.md       5-1 position analysis
   4-2-analysis.md       4-2 position analysis, plus the two libero variants
   6-2-analysis.md       6-2 position analysis and its derivation from the 5-1

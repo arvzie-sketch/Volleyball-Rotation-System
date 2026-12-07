@@ -136,6 +136,8 @@ Places where the data is uneven or differs from what the site says. Each is the 
 
 - `node tools/validate-rotation.js rotations/4-2.json`: all checks pass (2026-12-07). The same holds
   for `4-2-L-Setter.json` and `4-2-L-Middle.json`.
+- `node tools/check-rules.js`: the rule self-test passes; it fails if any rotation file has a fault or a
+  tight pair.
 - `node tools/position-tables.js rotations/4-2.json`: prints the tables above plus the phases that
   are summarised by role here.
 

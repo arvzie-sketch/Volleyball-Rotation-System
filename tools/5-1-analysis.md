@@ -148,5 +148,7 @@ Places where the data is uneven. None breaks a rule; each is the owner's call.
 ## 8. Verification
 
 - `node tools/validate-rotation.js rotations/5-1.json`: all checks pass (2026-12-07).
+- `node tools/check-rules.js`: the rule self-test passes; it fails if any rotation file has a fault or a
+  tight pair.
 - `node tools/position-tables.js rotations/5-1.json`: prints the tables above plus the four phases
   that are summarised by role here.

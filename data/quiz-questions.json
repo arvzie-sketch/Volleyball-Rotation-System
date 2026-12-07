@@ -985,18 +985,18 @@
       "id": 78,
       "type": "truefalse",
       "category": "rotations",
-      "question": "For overlap rules, each player only needs to maintain their position relative to adjacent neighbours — not diagonally opposite players.",
+      "question": "For overlap rules, a player is only compared with the players in their own row and with their front/back partner — never with a diagonally opposite player.",
       "correct": true,
-      "explanation": "Players only need to maintain correct positioning relative to their adjacent neighbours in the same row (left-right) and their corresponding front/back partner. There is no diagonal constraint. For example, the zone 4 player does not need to be left of the zone 2 player.",
+      "explanation": "Players only need to maintain correct positioning relative to the other players in the same row (left-right) and their corresponding front/back partner. There is no diagonal constraint. For example, the zone 4 player has no positional rule against the zone 6 or zone 1 player.",
       "rule": "FIVB Rule 7.4.2"
     },
     {
       "id": 79,
       "type": "truefalse",
       "category": "rotations",
-      "question": "If two players in the same row are exactly level (aligned), this counts as a positional fault.",
+      "question": "If a back-row player is exactly level with the corresponding front-row player (the same distance from the net), this counts as a positional fault.",
       "correct": false,
-      "explanation": "Being 'level with' (exactly aligned) is legal. Each player needs at least a part of one foot in the correct relative position — being level satisfies this requirement.",
+      "explanation": "Being level is legal. Each back-row player must be level with, or have at least a part of one foot further from the centre line than, the front foot of the corresponding front-row player. The same holds sideways within a row (Rule 7.4.3.2).",
       "rule": "FIVB Rule 7.4.3.1"
     },
     {
