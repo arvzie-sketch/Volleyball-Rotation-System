@@ -123,8 +123,9 @@ no equivalent here.
 Places where the data is uneven or differs from what the site says. Each is the owner's call.
 
 1. **Serve receive is the simplest possible:** the back row passes from its zone spots and the
-   back-row setter stands in the passing line. `/4-2-rotation` says "the two front-row hitters and
-   back-row passers receive", but in the data no front-row player leaves the net.
+   back-row setter stands in the passing line; no front-row player leaves the net. Both ways are
+   played, so `/4-2-rotation` now says the diagrams show the back row passing and that many teams
+   also drop the two front-row hitters back (owner, 2026-12-07). The data is unchanged.
 2. **Setter in Z3 (keys 6, 3)** stands at `[400,100]`, left of the zone spot and further from the
    setting spot `[600,100]`.
 3. **`receivingSet`, back row:** keys 6 and 3 put the OH at `[350,700]` and the middle at
