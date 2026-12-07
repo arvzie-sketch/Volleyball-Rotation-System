@@ -20,11 +20,6 @@ const fs = require('fs');
 const path = require('path');
 const Rules = require('../js/rotation-rules.js');
 
-// The validator also runs the overlap pairs on servingBase. FIVB does not ask
-// for that (the serving team is free, Rule 7.4); it keeps our own files showing
-// the serving team in rotational order.
-const OVERLAP_PHASES = ['servingBase'].concat(Rules.OVERLAP_PHASES);
-
 /** Behind the end line: where the server stands in servingServe. */
 function isServingPosition(pos) {
     return pos[1] > 900;
@@ -124,19 +119,28 @@ function validateFile(filePath, lineupArg) {
             }
 
             // --- Position rules (js/rotation-rules.js) ---
-            if (OVERLAP_PHASES.includes(phase)) {
-                Rules.overlapResults({ players: data.players, lineup, key: r, slot: posData })
-                    .forEach(result => errors.push(`OVERLAP: ${Rules.describe(result, labelOf)}`));
+            // A fault breaks an FIVB rule. 'Tight' is legal: our own files keep a margin.
+            const input = { players: data.players, lineup, phase, key: r, slot: posData };
+            for (const result of Rules.checkSlot(input).concat(Rules.countResults(input))) {
+                const text = `FIVB ${result.rule}: ${Rules.describe(result, labelOf)}`;
+                if (result.level === 'fault') errors.push(text);
+                else warnings.push(`TIGHT: ${text}`);
             }
 
-            // --- Logical checks ---
+            // --- Our conventions (not FIVB) ---
 
-            // Server should be at serve position during servingServe
+            // The serving team is drawn in rotational order in servingBase,
+            // although Rule 7.4 leaves the serving team free.
+            if (phase === 'servingBase') {
+                Rules.overlapResults(input).filter(result => result.level === 'fault')
+                    .forEach(result => warnings.push(`CONVENTION: servingBase is not in rotational order: ${Rules.describe(result, labelOf)}`));
+            }
+
+            // The server is drawn behind the end line in servingServe
             if (phase === 'servingServe') {
-                const serverPlayer = Rules.zoneMap(lineup, r)[1];
-                const serverPos = posData[serverPlayer];
-                if (serverPos && !isServingPosition(serverPos)) {
-                    warnings.push(`Server ${serverPlayer} not at serving position (y=${serverPos[1]}, expected y>900)`);
+                const server = Rules.occupants(data.players, lineup, r, posData)[1];
+                if (server.id && !isServingPosition(server.pos)) {
+                    warnings.push(`Server ${server.id} not at serving position (y=${server.pos[1]}, expected y>900)`);
                 }
             }
 
@@ -162,7 +166,7 @@ function validateFile(filePath, lineupArg) {
     } else {
         console.log(`Results: ${totalErrors} error(s), ${totalWarnings} warning(s)`);
         if (totalErrors > 0) {
-            console.log('❌ Validation FAILED — overlap or structural errors found.');
+            console.log('❌ Validation FAILED — rule or structural errors found.');
         } else {
             console.log('⚠️  Validation passed with warnings.');
         }

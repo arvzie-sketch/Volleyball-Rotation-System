@@ -21,20 +21,35 @@
   const FRONT_ZONES = [4, 3, 2]; // left to right
   const BACK_ZONES = [5, 6, 1];  // left to right
 
-  // ---- FIVB 7.4.2: the seven pairs ----------------------------------------
+  // ---- FIVB 7.4.2 and 7.4.3: the nine pairs --------------------------------
   // `a` must be nearer the net (axis y) or nearer the left sideline (axis x) than `b`.
+  // Front to back: each front-row player and the player behind (7.4.3.1).
+  // Sideways: a side player is compared with "the other players in that row"
+  // (7.4.3.2), so the two side players of a row are a pair too (Z4-Z2, Z5-Z1).
   const OVERLAP_PAIRS = [
     { a: 4, b: 5, axis: 'y', rule: '7.4.2.1' },
     { a: 3, b: 6, axis: 'y', rule: '7.4.2.1' },
     { a: 2, b: 1, axis: 'y', rule: '7.4.2.1' },
     { a: 4, b: 3, axis: 'x', rule: '7.4.2.2' },
     { a: 3, b: 2, axis: 'x', rule: '7.4.2.2' },
+    { a: 4, b: 2, axis: 'x', rule: '7.4.2.2' },
     { a: 5, b: 6, axis: 'x', rule: '7.4.2.2' },
-    { a: 6, b: 1, axis: 'x', rule: '7.4.2.2' }
+    { a: 6, b: 1, axis: 'x', rule: '7.4.2.2' },
+    { a: 5, b: 1, axis: 'x', rule: '7.4.2.2' }
   ];
 
   // Phases that show the receiving team at the service hit (FIVB 7.4).
   const OVERLAP_PHASES = ['receivingBase', 'receivingPass'];
+
+  // Our convention, not FIVB. The rule judges feet and sets no distance: level
+  // is legal (7.4.3.1, 7.4.3.2). The data has one point per player, so a gap
+  // under about one foot length cannot be judged from the point alone. Such a
+  // pair is reported as 'tight': legal, but worth a look.
+  const TIGHT_MARGIN = 30;
+
+  // Phases that show a team at the service hit, when every player except the
+  // server must be inside the court (FIVB 7.4).
+  const SERVICE_HIT_PHASES = ['servingBase', 'servingServe', 'receivingBase', 'receivingPass'];
 
   function onCourt(pos) { return Array.isArray(pos) && pos[0] >= 0; }
   function onBench(pos) { return Array.isArray(pos) && pos[0] < 0; }
@@ -107,13 +122,14 @@
   /**
    * The lineup player the libero is standing in for in this slot, or null.
    * Certain only when the libero is on court and exactly one lineup player is
-   * on the bench. In every other case the answer is null: no guessing.
+   * off it (on the bench, or missing from the slot). In every other case the
+   * answer is null: no guessing.
    */
   function replacedByLibero(players, lineup, slot) {
     const libero = liberoId(players);
     if (!libero || !onCourt(slot[libero])) return null;
-    const benched = lineup.filter(id => onBench(slot[id]));
-    return benched.length === 1 ? benched[0] : null;
+    const off = lineup.filter(id => !onCourt(slot[id]));
+    return off.length === 1 ? off[0] : null;
   }
 
   /**
@@ -136,7 +152,10 @@
   }
 
   /**
-   * FIVB 7.4.2 on one slot, whatever the phase. A pair with an empty zone is skipped.
+   * FIVB 7.4.2 and 7.4.3 on one slot, whatever the phase. A pair with an empty
+   * zone is skipped. Wrong side is a fault; level or closer than TIGHT_MARGIN on
+   * the correct side is 'tight'. With all six on court the two side-player
+   * pairs follow from the others; they matter when the centre zone is empty.
    */
   function overlapResults(input) {
     const occ = occupants(input.players, input.lineup, input.key, input.slot);
@@ -147,11 +166,68 @@
       if (!a.id || !b.id) return;
       const i = pair.axis === 'x' ? 0 : 1;
       const gap = b.pos[i] - a.pos[i];
-      if (gap <= 0) {
+      if (gap < 0) {
         results.push({ level: 'fault', code: 'overlap', rule: pair.rule, axis: pair.axis, a, b, gap });
+      } else if (gap < TIGHT_MARGIN) {
+        const rule = pair.axis === 'y' ? '7.4.3.1' : '7.4.3.2';
+        results.push({ level: 'tight', code: 'tight', rule, axis: pair.axis, a, b, gap });
       }
     });
     return results;
+  }
+
+  /**
+   * FIVB 7.4: at the service hit every player except the server is inside the
+   * court. The lines are part of the court (side and end lines 1.3.2, centre
+   * line 1.3.3), so 0 and 900 are inside.
+   * Left of the left sideline cannot occur: any x < 0 means bench.
+   * Limits: the server's own spot is not judged here (service zone, 12.4.3),
+   * and a libero with no certain zone (see replacedByLibero) is not judged.
+   */
+  function courtResults(input) {
+    const occ = occupants(input.players, input.lineup, input.key, input.slot);
+    const serving = String(input.phase).startsWith('serving');
+    const results = [];
+    for (let z = 1; z <= 6; z++) {
+      const who = occ[z];
+      if (!who.id) continue;
+      if (serving && z === 1) continue; // the server
+      if (who.pos[0] > COURT || who.pos[1] < 0 || who.pos[1] > COURT) {
+        results.push({ level: 'fault', code: 'outside-court', rule: '7.4', a: who });
+      }
+    }
+    return results;
+  }
+
+  /**
+   * FIVB 19.3.1.1: the libero replaces a back-row player only.
+   * FIVB 19.3.1.3: the libero may not serve, so in a serving phase the libero
+   * is never in for the zone 1 player.
+   * Silent when it is not certain who the libero replaced.
+   */
+  function liberoResults(input) {
+    const replaced = replacedByLibero(input.players, input.lineup, input.slot);
+    if (!replaced) return [];
+    const libero = liberoId(input.players);
+    const zone = zoneOf(input.lineup, input.key, replaced);
+    const who = { zone, lineupId: replaced, id: libero, pos: input.slot[libero] };
+    if (FRONT_ZONES.includes(zone)) {
+      return [{ level: 'fault', code: 'libero-front-row', rule: '19.3.1.1', a: who }];
+    }
+    if (zone === 1 && String(input.phase).startsWith('serving')) {
+      return [{ level: 'fault', code: 'libero-serves', rule: '19.3.1.3', a: who }];
+    }
+    return [];
+  }
+
+  /**
+   * FIVB 7.3.1: six players in play. Kept apart from checkSlot because a
+   * half-built rotation in the editor would trigger it constantly; the
+   * validator asks for it explicitly.
+   */
+  function countResults(input) {
+    const count = input.players.filter(p => onCourt(input.slot[p.id])).length;
+    return count === 6 ? [] : [{ level: 'fault', code: 'not-six', rule: '7.3.1', count }];
   }
 
   /**
@@ -166,7 +242,8 @@
     if (!input.lineup || !input.slot) return [];
     let results = [];
     if (OVERLAP_PHASES.includes(input.phase)) results = results.concat(overlapResults(input));
-    return results;
+    if (SERVICE_HIT_PHASES.includes(input.phase)) results = results.concat(courtResults(input));
+    return results.concat(liberoResults(input));
   }
 
   /**
@@ -181,12 +258,31 @@
       return `${label(result.a.id)} (Z${result.a.zone}) must be ${rel} ${label(result.b.id)} (Z${result.b.zone})` +
         ` — ${result.axis}: ${result.a.pos[i]} vs ${result.b.pos[i]}`;
     }
+    if (result.code === 'tight') {
+      const pair = `${label(result.a.id)} (Z${result.a.zone}) and ${label(result.b.id)} (Z${result.b.zone})`;
+      let how;
+      if (result.gap === 0) how = result.axis === 'x' ? 'are the same distance from the sideline' : 'are the same distance from the net';
+      else how = `are ${result.gap} cm apart ` + (result.axis === 'x' ? 'side to side' : 'front to back');
+      return `${pair} ${how}. Legal, judged by feet`;
+    }
+    if (result.code === 'outside-court') {
+      return `${label(result.a.id)} (Z${result.a.zone}) is outside the court. Every player except the server must be inside at the service hit`;
+    }
+    if (result.code === 'libero-front-row') {
+      return `${label(result.a.id)} is in for ${label(result.a.lineupId)}, who is in the front row (Z${result.a.zone}). The libero may only replace a back-row player`;
+    }
+    if (result.code === 'libero-serves') {
+      return `${label(result.a.id)} is in for ${label(result.a.lineupId)}, who serves in this rotation (Z1). The libero may not serve`;
+    }
+    if (result.code === 'not-six') {
+      return `${result.count} players on court. There must be six`;
+    }
     return result.code;
   }
 
   return {
-    COURT, ZONE_SPOT, FRONT_ZONES, BACK_ZONES, OVERLAP_PAIRS, OVERLAP_PHASES,
+    COURT, ZONE_SPOT, FRONT_ZONES, BACK_ZONES, OVERLAP_PAIRS, OVERLAP_PHASES, TIGHT_MARGIN, SERVICE_HIT_PHASES,
     onCourt, onBench, liberoId, readLineup, zoneMap, zoneOf, replacedByLibero, occupants,
-    overlapResults, checkSlot, describe
+    overlapResults, courtResults, liberoResults, countResults, checkSlot, describe
   };
 });

@@ -54,12 +54,22 @@ const CASES = [
   ['Z6 right of Z1', 'receivingPass', 1, { p6: [701, 700] }, ['fault overlap 7.4.2.2 Z6:p6 Z1:p1']],
   ['the same fault is found in receivingBase', 'receivingBase', 1, { p5: [200, 99] }, ['fault overlap 7.4.2.1 Z4:p4 Z5:p5']],
 
-  // --- overlap, level (today's behaviour: level counts as a fault) ---
-  ['level front to back is a fault', 'receivingPass', 1, { p5: [200, 100] }, ['fault overlap 7.4.2.1 Z4:p4 Z5:p5']],
-  ['level side to side is a fault', 'receivingPass', 1, { p4: [450, 100] }, ['fault overlap 7.4.2.2 Z4:p4 Z3:p3']],
-  ['1 cm on the correct side is clear', 'receivingPass', 1, { p5: [200, 101] }, []],
+  // --- the two side players of a row are a pair too ("the other players in that row", 7.4.3.2) ---
+  ['Z4 right of Z3 and of Z2: both are reported', 'receivingPass', 1, { p4: [701, 100] },
+    ['fault overlap 7.4.2.2 Z4:p4 Z2:p2', 'fault overlap 7.4.2.2 Z4:p4 Z3:p3']],
+  ['Z5 right of Z6 and of Z1: both are reported', 'receivingPass', 1, { p5: [701, 600] },
+    ['fault overlap 7.4.2.2 Z5:p5 Z1:p1', 'fault overlap 7.4.2.2 Z5:p5 Z6:p6']],
+  ['Z4 right of Z2 with nobody in Z3', 'receivingPass', 1, { p3: BENCH, p4: [701, 100] }, ['fault overlap 7.4.2.2 Z4:p4 Z2:p2']],
+  ['Z5 right of Z1 with nobody in Z6', 'receivingPass', 1, { p6: BENCH, p5: [701, 600] }, ['fault overlap 7.4.2.2 Z5:p5 Z1:p1']],
 
-  // --- only the seven pairs are compared ---
+  // --- overlap, level and margin (FIVB 7.4.3.1, 7.4.3.2; the 30 cm margin is ours) ---
+  ['level front to back is legal, reported as tight', 'receivingPass', 1, { p5: [200, 100] }, ['tight tight 7.4.3.1 Z4:p4 Z5:p5']],
+  ['level side to side is legal, reported as tight', 'receivingPass', 1, { p4: [450, 100] }, ['tight tight 7.4.3.2 Z4:p4 Z3:p3']],
+  ['29 cm on the correct side is tight', 'receivingPass', 1, { p5: [200, 129] }, ['tight tight 7.4.3.1 Z4:p4 Z5:p5']],
+  ['30 cm on the correct side is clear', 'receivingPass', 1, { p5: [200, 130] }, []],
+  ['29 cm side to side is tight', 'receivingPass', 1, { p4: [421, 100] }, ['tight tight 7.4.3.2 Z4:p4 Z3:p3']],
+
+  // --- only the nine pairs are compared: never a diagonal ---
   ['Z4 may stand behind Z6: no diagonal rule', 'receivingPass', 1, { p6: [450, 300], p4: [300, 500] }, []],
   ['Z2 may stand left of Z6 and behind it', 'receivingPass', 1, { p6: [600, 300], p2: [550, 400], p1: [800, 600] }, []],
 
@@ -75,7 +85,31 @@ const CASES = [
   ['libero in for Z6 is the one compared with Z1', 'receivingPass', 1, { p6: BENCH, l: [701, 700] }, ['fault overlap 7.4.2.2 Z6:l Z1:p1']],
   ['a benched player with no libero on: that zone is skipped', 'receivingPass', 1, { p5: BENCH }, []],
   ['two benched players: not certain who the libero replaced, so silent', 'receivingPass', 1, { p5: BENCH, p6: BENCH, l: [200, 99] }, []],
+  ['one benched and one missing from the slot: still not certain, so silent', 'receivingPass', 1, { p3: BENCH, p5: undefined, l: [200, 600] }, []],
+  ['one missing from the slot and the libero on: the libero takes that zone', 'receivingPass', 1, { p5: undefined, l: [200, 99] }, ['fault overlap 7.4.2.1 Z4:p4 Z5:l']],
+  ['seven on court: the libero has no zone and is not judged', 'receivingPass', 1, { l: [950, 600] }, []],
 
+  // --- inside the court at the service hit (FIVB 7.4; lines are in: 1.3.2, 1.3.3) ---
+  ['on the end line is inside', 'receivingPass', 1, { p1: [700, 900] }, []],
+  ['behind the end line', 'receivingPass', 1, { p1: [700, 901] }, ['fault outside-court 7.4 Z1:p1']],
+  ['past the right sideline', 'receivingPass', 1, { p1: [901, 600] }, ['fault outside-court 7.4 Z1:p1']],
+  ['on the right sideline is inside', 'receivingPass', 1, { p1: [900, 600] }, []],
+  ['across the net', 'receivingBase', 1, { p3: [450, -1] }, ['fault outside-court 7.4 Z3:p3']],
+  ['the server is exempt', 'servingServe', 1, { p1: [700, 940] }, []],
+  ['the server is exempt in servingBase too', 'servingBase', 1, { p1: [700, 940] }, []],
+  ['a serving-team player who is not the server', 'servingServe', 1, { p1: [700, 940], p6: [450, 940] }, ['fault outside-court 7.4 Z6:p6']],
+  ['after the service hit the free zone is allowed (7.4.4)', 'receivingSet', 1, { p4: [0, 300], p1: [950, 600] }, []],
+
+  // --- the libero (FIVB 19.3.1.1, 19.3.1.3) ---
+  ['libero in for a front-row player', 'receivingPass', 1, { p3: BENCH, l: [450, 100] }, ['fault libero-front-row 19.3.1.1 Z3:l']],
+  ['libero in for a front-row player, any phase', 'receivingAttack', 1, { p4: BENCH, l: [200, 100] }, ['fault libero-front-row 19.3.1.1 Z4:l']],
+  ['libero in for the server', 'servingBase', 1, { p1: BENCH, l: [700, 600] }, ['fault libero-serves 19.3.1.3 Z1:l']],
+  ['libero in for the server, after the serve', 'servingSwitch', 1, { p1: BENCH, l: [700, 600] }, ['fault libero-serves 19.3.1.3 Z1:l']],
+  ['libero in for the Z1 player when receiving is legal', 'receivingPass', 1, { p1: BENCH, l: [700, 600] }, []],
+  ['libero in for Z5 when serving is legal', 'servingSwitch', 1, { p5: BENCH, l: [200, 600] }, []],
+  ['key 4: p1 is now front row, so the libero may not replace p1', 'receivingPass', 4,
+    { p1: BENCH, p2: [200, 600], p3: [450, 700], p4: [700, 600], p5: [700, 100], p6: [450, 100], l: [200, 100] },
+    ['fault libero-front-row 19.3.1.1 Z4:l']],
 ];
 
 let failed = 0;
@@ -99,6 +133,11 @@ check('key 1: lineup order is Z1..Z6', Rules.zoneMap(LINEUP, 1), { 1: 'p1', 2: '
 check('key 6: p1 moved Z1 to Z6, p2 serves', Rules.zoneMap(LINEUP, 6), { 1: 'p2', 2: 'p3', 3: 'p4', 4: 'p5', 5: 'p6', 6: 'p1' });
 check('key 4: p1 in Z4, p4 serves', Rules.zoneMap(LINEUP, 4), { 1: 'p4', 2: 'p5', 3: 'p6', 4: 'p1', 5: 'p2', 6: 'p3' });
 check('zoneOf agrees with zoneMap', Rules.zoneOf(LINEUP, 4, 'p1'), 4);
+
+// Six in play (FIVB 7.3.1): asked for separately, see countResults().
+check('six on court', show(Rules.countResults({ players: PLAYERS, slot: slot() })), []);
+check('seven on court', show(Rules.countResults({ players: PLAYERS, slot: slot({ l: [300, 300] }) })), ['fault not-six 7.3.1']);
+check('five on court', show(Rules.countResults({ players: PLAYERS, slot: slot({ p5: BENCH }) })), ['fault not-six 7.3.1']);
 
 // Reading the lineup: the libero is never a lineup player. With the libero on
 // court in the key-1 base, the benched player takes that zone (the bug fixed
@@ -126,11 +165,14 @@ for (const [name, expectedLineup] of Object.entries(EXPECTED_LINEUPS)) {
     for (let key = 1; key <= 6; key++) {
       const input = { players: data.players, lineup, phase, key, slot: data.positions[phase][key] };
       slots++;
-      // No fault in any slot.
+      // No fault and nothing tight in any slot.
       check(`${name} ${phase} key ${key}`, show(Rules.checkSlot(input)), []);
-      // Our convention: the serving team is drawn in rotational order in servingBase.
+      check(`${name} ${phase} key ${key}: six on court`, show(Rules.countResults(input)), []);
+      // Our convention: the serving team is drawn in rotational order in servingBase
+      // (wrong side only; FIVB leaves the serving team free, so tight does not matter there).
       if (phase === 'servingBase') {
-        check(`${name} servingBase key ${key}: rotational order`, show(Rules.overlapResults(input)), []);
+        const wrongSide = Rules.overlapResults(input).filter(r => r.level === 'fault');
+        check(`${name} servingBase key ${key}: rotational order`, show(wrongSide), []);
       }
     }
   }

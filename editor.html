@@ -617,6 +617,14 @@
       color: var(--text-body);
     }
 
+    /* Tight pairs: legal, so one quiet line, no status colour */
+    .validation-note {
+      padding: 2px 0;
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
     /* === DRAG AND DROP STYLES === */
     .draggable-player {
       cursor: grab;
@@ -1173,7 +1181,7 @@
 
         <section class="help-topic">
           <h3>Overlap validation</h3>
-          <p>When enabled, the editor warns if your Base positions violate FIVB Rule 7.4 overlap rules.</p>
+          <p>In the receiving Base and Pass phases the editor checks FIVB Rule 7.4: each player must be on the correct side of the player in front of or behind them and of the other players in their row. A grey &ldquo;Tight&rdquo; line means two players are legal but within 30 cm, too close to judge without seeing feet. In every phase it also flags a libero standing in for a front-row player or for the server, and at the service hit a player outside the court. While you drag a player the panel keeps its size, so the court stays still; the full result shows when you let go.</p>
           <a href="/learn#overlap-rules" class="help-more">Read more on Learn →</a>
         </section>
 
@@ -1265,8 +1273,8 @@
 
   <script src="js/court-floor.js?v=2"></script>
   <script>VRSFloor.build(document.getElementById('floor'));</script>
-  <script src="js/rotation-rules.js?v=1"></script>
-  <script src="js/editor.js?v=6"></script>
+  <script src="js/rotation-rules.js?v=2"></script>
+  <script src="js/editor.js?v=7"></script>
   <script>
     // Nav hamburger
     const navHamburger = document.getElementById('nav-hamburger');

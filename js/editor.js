@@ -409,39 +409,80 @@ function validatePositions(overridePlayer, overridePos) {
     phase: getPhaseKey(),
     key: state.currentSetter,
     slot
-  }).map(result => ({ rule: result.rule, message: VRSRules.describe(result, labelOf) }));
+  }).map(result => ({ level: result.level, rule: result.rule, message: VRSRules.describe(result, labelOf) }));
 }
 
 // Render validation panel
+//
+// The panel sits above the court. If it changed height while a player is being
+// dragged, the court would move under the pointer and the player would jump.
+// So from the start of a drag to the drop its box is frozen: 'shown' at the
+// height it had, or 'hidden'. The full result is drawn at the drop.
+let validationFrozen = null;
+
+function freezeValidationPanel() {
+  const panel = document.getElementById('validation-panel');
+  if (!panel) return;
+  if (getComputedStyle(panel).display === 'none') {
+    validationFrozen = 'hidden';
+    return;
+  }
+  panel.style.boxSizing = 'border-box';
+  panel.style.height = panel.getBoundingClientRect().height + 'px';
+  panel.style.overflow = 'hidden';
+  validationFrozen = 'shown';
+}
+
+function releaseValidationPanel() {
+  const panel = document.getElementById('validation-panel');
+  if (panel) {
+    panel.style.boxSizing = '';
+    panel.style.height = '';
+    panel.style.overflow = '';
+  }
+  validationFrozen = null;
+}
+
 function renderValidation(overridePlayer, overridePos) {
   const panel = document.getElementById('validation-panel');
   if (!panel) return;
 
-  const phaseKey = getPhaseKey();
-  if (!RULES_LOADED || !VRSRules.OVERLAP_PHASES.includes(phaseKey)) {
+  // A freeze only holds while a player is being dragged.
+  if (validationFrozen && !state.draggingPlayer) releaseValidationPanel();
+
+  const overlapPhase = RULES_LOADED && VRSRules.OVERLAP_PHASES.includes(getPhaseKey());
+  const hasLineup = !!currentLineup();
+  const results = hasLineup ? validatePositions(overridePlayer, overridePos) : [];
+  const faults = results.filter(r => r.level === 'fault');
+  const tight = results.filter(r => r.level === 'tight');
+
+  // Outside the two overlap phases the panel only appears when there is a fault.
+  // During a drag it stays as it was when the drag began.
+  const nothingToShow = !overlapPhase && faults.length === 0;
+  if (validationFrozen === 'hidden' || (nothingToShow && validationFrozen !== 'shown')) {
     panel.style.display = 'none';
     return;
   }
 
-  if (!currentLineup()) {
-    panel.style.display = 'block';
+  // Build with createElement + textContent so imported player labels are
+  // rendered as text, never parsed as HTML (prevents XSS via rotation files).
+  panel.style.display = 'block';
+  panel.textContent = '';
+
+  if (!hasLineup) {
     panel.className = 'validation-panel info';
-    panel.innerHTML = 'Define base positions (R1) to enable overlap validation';
+    panel.textContent = 'Define base positions (R1) to enable overlap validation';
     return;
   }
 
-  const violations = validatePositions(overridePlayer, overridePos);
-  if (violations.length === 0) {
-    panel.style.display = 'block';
+  if (faults.length === 0) {
     panel.className = 'validation-panel valid';
-    panel.innerHTML = '\u2713 No overlap violations';
+    const ok = document.createElement('div');
+    ok.textContent = '✓ No positional faults';
+    panel.appendChild(ok);
   } else {
-    panel.style.display = 'block';
     panel.className = 'validation-panel has-violations';
-    // Build with createElement + textContent so imported player labels are
-    // rendered as text, never parsed as HTML (prevents XSS via rotation files).
-    panel.textContent = '';
-    for (const v of violations) {
+    for (const v of faults) {
       const item = document.createElement('div');
       item.className = 'validation-item';
       const rule = document.createElement('span');
@@ -453,6 +494,14 @@ function renderValidation(overridePlayer, overridePos) {
       item.append(rule, msg);
       panel.appendChild(item);
     }
+  }
+
+  // Tight pairs are legal: one quiet line each, under whatever is shown above.
+  for (const t of tight) {
+    const note = document.createElement('div');
+    note.className = 'validation-note';
+    note.textContent = `Tight: ${t.message} (FIVB ${t.rule}).`;
+    panel.appendChild(note);
   }
 }
 
@@ -747,6 +796,7 @@ function startDrag(e, playerId) {
 
   state.draggingPlayer = playerId;
   selectPlayer(playerId);
+  freezeValidationPanel();
 
   const elements = playerElements[playerId];
   if (elements) {
@@ -803,6 +853,7 @@ function handleDrag(e) {
 
 function endDrag(e) {
   if (!state.draggingPlayer) return;
+  releaseValidationPanel();
 
   const elements = playerElements[state.draggingPlayer];
   if (elements) {
