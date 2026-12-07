@@ -178,8 +178,13 @@ for (const [name, expectedLineup] of Object.entries(EXPECTED_LINEUPS)) {
   }
 }
 
+// Part 3: the guide pages carry tables and diagrams generated from these files (tools/build-guides.js).
+let stale;
+try { stale = require('./build-guides.js').check(); } catch (e) { stale = ['build-guides: ' + e.message]; }
+check('guide pages match the rotation files (run node tools/build-guides.js)', stale, []);
+
 if (failed) {
   console.log(`\n${failed} check(s) FAILED.`);
   process.exit(1);
 }
-console.log(`All rule checks passed: ${CASES.length} cases, ${Object.keys(EXPECTED_LINEUPS).length} rotation files (${slots} slots).`);
+console.log(`All rule checks passed: ${CASES.length} cases, ${Object.keys(EXPECTED_LINEUPS).length} rotation files (${slots} slots), guide pages in step.`);

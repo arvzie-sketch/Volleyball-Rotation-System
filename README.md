@@ -270,6 +270,7 @@ assets/
   vendor/               three.js r128 for the 3D court
   fonts/                Certificate fonts
   logo/                 Logo and icons
+  diagrams/             Serve-receive diagrams for the guide pages (written by tools/build-guides.js)
   *-cheat-sheet.pdf     Printable 5-1 and 6-2 cheat sheets
 data/
   quiz-questions.json   117 quiz questions (General Rules + Rotations)
@@ -284,6 +285,7 @@ tools/
   validate-rotation.js  Checks a rotation file against the position rules
   check-rules.js        Self-test for the position rules and the rotation files
   position-tables.js    Prints a rotation file as role-grouped position tables
+  build-guides.js       Writes the guide pages' serve-receive diagrams and tables from the rotation files
   positioning-reference.md  Coordinates, phases, the position rules and role spots shared by all systems
   5-1-analysis.md       5-1 position analysis
   4-2-analysis.md       4-2 position analysis, plus the two libero variants

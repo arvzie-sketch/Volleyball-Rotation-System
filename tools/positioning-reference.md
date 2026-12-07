@@ -289,3 +289,8 @@ the front-row OH is in Z2 and the right-side hitter in Z4. They attack from the 
   (every player present in every slot), then the rules of §4, then our conventions of §4.7.
 - `node tools/position-tables.js rotations/<file>.json`: the lineup and every moving phase as
   role-grouped markdown tables. The tables in the system files are its output.
+- `node tools/build-guides.js`: writes the serve-receive diagrams (`assets/diagrams/`) and the
+  position tables on the guide pages from the rotation files, between `build-guides` marker
+  comments. `--check` changes nothing and names any page or diagram that is out of date.
+  `check-rules.js` runs that check, so re-run the builder after changing `rotations/*.json` or
+  `js/arrow-routing.js`. The word rules are in the builder's `where()` and `then()`.
