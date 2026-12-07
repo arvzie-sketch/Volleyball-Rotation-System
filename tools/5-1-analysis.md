@@ -101,7 +101,7 @@ middle-deep `[450,700]` and right `[700,600]`.
 | Front-row middle | `[450,300]` | |
 | Opposite, front row (keys 1, 6, 5) | `[900,300]` | Key 1: `[0,300]` |
 | Opposite, back row (keys 4, 3, 2) | `[850,600]` | |
-| Back-row OH | `[450,600]` | Key 4: `[450,700]`. Key 2: `[430,600]` |
+| Back-row OH | `[450,600]` | Key 2: `[430,600]` |
 | Libero | `[400,700]` after passing middle (keys 1, 6, 3); `[700,600]` after passing right (keys 5, 4, 2) | |
 
 **`receivingAttack`**
@@ -113,7 +113,7 @@ middle-deep `[450,700]` and right `[700,600]`.
 | Front-row middle | `[450,100]` | |
 | Opposite, front row (keys 1, 6, 5) | `[800,100]` (right pin) | Key 1: `[100,100]` (left pin) |
 | Opposite, back row (keys 4, 3, 2) | `[840,300]` | |
-| Back-row OH | `[450,300]` (pipe) | Key 4: `[450,700]`. Key 2: `[440,300]` |
+| Back-row OH | `[450,300]` (pipe) | Key 2: `[440,300]` |
 | Libero | `[400,700]` (keys 1, 6); `[700,600]` (keys 5, 4, 2) | Key 3: `[450,700]` |
 
 Key 1 is the standing exception from the reference: H1 (Z2) and O (Z4) attack from the side they
@@ -137,8 +137,8 @@ Places where the data is uneven. None breaks a rule; each is the owner's call.
 
 1. **Key 1 serve receive, front-row middle:** M2 stands far left at `[150,60]`. The 6-2 file moved
    the same player to the centre of the net `[450,80]`.
-2. **Key 4, back-row OH:** H1 stays deep at `[450,700]` through set and attack. In every other key
-   the back-row OH goes `[450,600]` → `[450,300]`.
+2. **Key 4, back-row OH:** resolved 2026-12-07: H1 now goes `[450,600]` → `[450,300]` like every other
+   key (it used to stay deep at `[450,700]` through set and attack).
 3. **Key 2, back-row OH:** H2 is 10-20 off the usual spot (`[430,600]`, then `[440,300]`).
 4. **Libero in `receivingAttack`:** `[400,700]` in keys 1 and 6 but `[450,700]` in key 3, for the
    same situation.
