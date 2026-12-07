@@ -379,142 +379,37 @@ function scalePos(pos) {
 // POSITION VALIDATION (FIVB Rule 7.4)
 // ==========================================
 
-// Zone grid centers for lineup derivation (900-unit system)
-const ZONE_CENTERS = [
-  null, // index 0 unused
-  { x: 700, y: 600 }, // Z1
-  { x: 700, y: 100 }, // Z2
-  { x: 450, y: 100 }, // Z3
-  { x: 200, y: 100 }, // Z4
-  { x: 200, y: 600 }, // Z5
-  { x: 450, y: 700 }  // Z6
-];
+// The rules live in js/rotation-rules.js (VRSRules), shared with the tools in
+// tools/. This file only asks it about the slot on screen and draws the answer.
+// If that script did not load (a network error, an old cached page), the editor
+// still works, without validation.
+const RULES_LOADED = typeof VRSRules !== 'undefined';
 
-// FIVB Rule 7.4 overlap constraints
-const OVERLAP_RULES = [
-  // Front-back pairs (7.4.2.1) — front player y < back player y
-  { a: 4, b: 5, axis: 'y', rule: '7.4.2.1', desc: 'Z4 (LF) in front of Z5 (LB)' },
-  { a: 3, b: 6, axis: 'y', rule: '7.4.2.1', desc: 'Z3 (CF) in front of Z6 (CB)' },
-  { a: 2, b: 1, axis: 'y', rule: '7.4.2.1', desc: 'Z2 (RF) in front of Z1 (RB)' },
-  // Left-right within rows (7.4.2.2) — left player x < right player x
-  { a: 4, b: 3, axis: 'x', rule: '7.4.2.2', desc: 'Z4 left of Z3 (front)' },
-  { a: 3, b: 2, axis: 'x', rule: '7.4.2.2', desc: 'Z3 left of Z2 (front)' },
-  { a: 5, b: 6, axis: 'x', rule: '7.4.2.2', desc: 'Z5 left of Z6 (back)' },
-  { a: 6, b: 1, axis: 'x', rule: '7.4.2.2', desc: 'Z6 left of Z1 (back)' },
-];
-
-// Phases where overlap validation applies (before serve contact)
-const VALIDATION_OVERLAP_PHASES = ['receivingBase', 'receivingPass'];
-
-// Derive lineup (Z1→Z6 player IDs) from rotation 1 base positions
-// The lineup is the 6 rotating players (excluding libero). If the libero is
-// on court replacing a back-row player, we swap it out for the benched player.
-function deriveLineup() {
-  const libero = state.rotation.players.find(p => p.isLibero);
-  const liberoId = libero?.id;
-
-  for (const phase of ['servingBase', 'receivingBase']) {
-    const r1 = state.rotation.positions[phase]?.['1'];
-    if (!r1) continue;
-
-    // Get on-court players, excluding the libero
-    let onCourt = Object.entries(r1).filter(([id, pos]) => pos[0] >= 0 && id !== liberoId);
-
-    // If libero was on court and a regular player is benched, include the benched player
-    if (liberoId && r1[liberoId] && r1[liberoId][0] >= 0) {
-      const benched = Object.entries(r1).find(([id, pos]) => pos[0] < 0 && id !== liberoId);
-      if (benched) {
-        // Use the benched player's ID but at the libero's on-court position
-        onCourt.push([benched[0], r1[liberoId]]);
-      }
-    }
-
-    if (onCourt.length < 6) continue;
-
-    const assignments = {};
-    const used = new Set();
-
-    for (let z = 1; z <= 6; z++) {
-      const t = ZONE_CENTERS[z];
-      let bestId = null;
-      let bestDist = Infinity;
-      onCourt.forEach(([id, pos]) => {
-        if (used.has(id)) return;
-        const dist = Math.hypot(pos[0] - t.x, pos[1] - t.y);
-        if (dist < bestDist) { bestDist = dist; bestId = id; }
-      });
-      if (bestId) { assignments[z] = bestId; used.add(bestId); }
-    }
-
-    if (Object.keys(assignments).length >= 6) {
-      return [1, 2, 3, 4, 5, 6].map(z => assignments[z]);
-    }
-  }
-  return null;
+// Lineup (Z1..Z6 player ids for key 1), or null until the key-1 base is filled.
+function currentLineup() {
+  if (!RULES_LOADED) return null;
+  return VRSRules.readLineup(state.rotation.players, state.rotation.positions);
 }
 
-// Get zone→player mapping for the current rotation
-function getZoneMap() {
-  const lineup = deriveLineup();
-  if (!lineup) return null;
-  const rot = state.currentSetter;
-  const map = {};
-  for (let i = 0; i < 6; i++) {
-    // Players rotate Z1→Z2→Z3→Z4→Z5→Z6→Z1 each rotation
-    map[i + 1] = lineup[(i + 7 - rot) % 6];
-  }
-  return map;
-}
-
-// Validate current positions, with optional drag override
+// Check the slot on screen. While a player is being dragged, overridePlayer and
+// overridePos say where it would land.
 function validatePositions(overridePlayer, overridePos) {
-  const phaseKey = getPhaseKey();
-  if (!VALIDATION_OVERLAP_PHASES.includes(phaseKey)) return [];
+  const lineup = currentLineup();
+  if (!lineup) return [];
 
-  const zoneMap = getZoneMap();
-  if (!zoneMap) return [];
-
-  const positions = getCurrentPositions();
-  const violations = [];
-
-  // Build a zone→position map that accounts for libero substitution.
-  // If a lineup player is on bench, the libero occupies their zone.
-  const libero = state.rotation.players.find(p => p.isLibero);
-  const liberoId = libero?.id;
-  const zonePositions = {};
-  for (let z = 1; z <= 6; z++) {
-    const pid = zoneMap[z];
-    let pos = positions[pid];
-    if (pos && pos[0] < 0 && liberoId && positions[liberoId] && positions[liberoId][0] >= 0) {
-      // Lineup player is benched — libero is filling this zone
-      zonePositions[z] = { id: liberoId, pos: positions[liberoId] };
-    } else {
-      zonePositions[z] = { id: pid, pos };
-    }
+  let slot = getCurrentPositions();
+  if (overridePlayer && overridePos) {
+    slot = Object.assign({}, slot, { [overridePlayer]: overridePos });
   }
+  const labelOf = id => state.rotation.players.find(p => p.id === id)?.label || id;
 
-  OVERLAP_RULES.forEach(rule => {
-    let { id: idA, pos: posA } = zonePositions[rule.a] || {};
-    let { id: idB, pos: posB } = zonePositions[rule.b] || {};
-    if (!idA || !idB) return;
-
-    if (overridePlayer === idA && overridePos) posA = overridePos;
-    if (overridePlayer === idB && overridePos) posB = overridePos;
-    if (!posA || !posB) return;
-    if (posA[0] < 0 || posB[0] < 0) return; // bench
-
-    const idx = rule.axis === 'x' ? 0 : 1;
-    if (posA[idx] >= posB[idx]) {
-      const lA = state.rotation.players.find(p => p.id === idA)?.label || idA;
-      const lB = state.rotation.players.find(p => p.id === idB)?.label || idB;
-      const rel = rule.axis === 'x' ? 'left of' : 'in front of';
-      violations.push({
-        rule: rule.rule,
-        message: `${lA} (Z${rule.a}) must be ${rel} ${lB} (Z${rule.b}) — ${rule.axis}: ${posA[idx]} vs ${posB[idx]}`
-      });
-    }
-  });
-  return violations;
+  return VRSRules.checkSlot({
+    players: state.rotation.players,
+    lineup,
+    phase: getPhaseKey(),
+    key: state.currentSetter,
+    slot
+  }).map(result => ({ rule: result.rule, message: VRSRules.describe(result, labelOf) }));
 }
 
 // Render validation panel
@@ -523,13 +418,12 @@ function renderValidation(overridePlayer, overridePos) {
   if (!panel) return;
 
   const phaseKey = getPhaseKey();
-  if (!VALIDATION_OVERLAP_PHASES.includes(phaseKey)) {
+  if (!RULES_LOADED || !VRSRules.OVERLAP_PHASES.includes(phaseKey)) {
     panel.style.display = 'none';
     return;
   }
 
-  const zoneMap = getZoneMap();
-  if (!zoneMap) {
+  if (!currentLineup()) {
     panel.style.display = 'block';
     panel.className = 'validation-panel info';
     panel.innerHTML = 'Define base positions (R1) to enable overlap validation';
