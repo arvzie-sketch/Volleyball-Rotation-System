@@ -30,8 +30,9 @@ const data = JSON.parse(fs.readFileSync(file, 'utf8'));
 const pos = data.positions;
 const players = data.players;
 const libero = players.find(p => p.isLibero);
-const label = id => players.find(p => p.id === id).label;
-const role = id => players.find(p => p.id === id).role;
+const player = id => players.find(p => p.id === id);
+const label = id => (player(id) || {}).label || '-';
+const role = id => (player(id) || {}).role;
 const onCourt = Rules.onCourt;
 const same = (a, b) => a && b && a[0] === b[0] && a[1] === b[1];
 
@@ -42,14 +43,22 @@ if (!lineup) {
   process.exit(1);
 }
 
+// A file may leave out phases or keys (the editor lets you remove phases).
+// Sections that need a missing slot are skipped with a note instead of crashing.
+const has = (phase, key) => !!(pos[phase] && pos[phase][key]);
+const hasAll = phase => PLAY_ORDER.every(key => has(phase, key));
+const missing = ['servingBase', 'receivingBase', 'servingSwitch', 'receivingSwitch'].concat(MOVING_PHASES)
+  .filter((phase, i, all) => all.indexOf(phase) === i && !hasAll(phase));
+
 // Player id in zone z for a given key, and the reverse.
 const playerAt = (key, z) => Rules.zoneMap(lineup, key)[z];
 const zoneOf = (key, id) => Rules.zoneOf(lineup, key, id);
 
 // Who the libero stands in for in this phase/key (null when the libero is off).
-const replacedBy = (phase, key) => Rules.replacedByLibero(players, lineup, pos[phase][key]);
+const replacedBy = (phase, key) => has(phase, key) ? Rules.replacedByLibero(players, lineup, pos[phase][key]) : null;
 
 function cell(phase, key, id) {
+  if (!id) return '-';
   const row = pos[phase][key];
   const z = zoneOf(key, id);
   if (onCourt(row[id])) {
@@ -68,8 +77,10 @@ const pick = (key, r, front) => lineup.find(id => role(id) === r && FRONT.includ
 const columns = [];
 if (setters.length === 1) {
   columns.push(['Setter', key => setters[0]]);
-  columns.push(['Opposite', key => lineup.find(id => role(id) === 'opposite')]);
-} else {
+  if (lineup.some(id => role(id) === 'opposite')) {
+    columns.push(['Opposite', key => lineup.find(id => role(id) === 'opposite')]);
+  }
+} else if (setters.length > 1) {
   columns.push(['Front-row setter', key => pick(key, 'setter', true)]);
   columns.push(['Back-row setter', key => pick(key, 'setter', false)]);
 }
@@ -85,6 +96,7 @@ function table(header, rows) {
 }
 
 console.log('# ' + data.name + ' (' + file.replace(/\\/g, '/') + ')\n');
+if (missing.length) console.log('Not in this file (sections that need them are skipped): ' + missing.join(', ') + '\n');
 
 // --- Lineup -----------------------------------------------------------------
 console.log('## Lineup\n');
@@ -96,7 +108,8 @@ console.log(table(lineupHeader, PLAY_ORDER.map(key => {
   if (libero) {
     ['servingBase', 'receivingBase'].forEach(phase => {
       const out = replacedBy(phase, key);
-      r.push(out ? 'for ' + label(out) + ' (Z' + zoneOf(key, out) + ')' : 'off');
+      if (!has(phase, key)) { r.push('-'); return; }
+      r.push(out ?'for ' + label(out) + ' (Z' + zoneOf(key, out) + ')' : 'off');
     });
   }
   return r;
@@ -106,6 +119,7 @@ console.log('\nFront row is listed left to right (Z4, Z3, Z2). The Z1 player ser
 // --- Checks -----------------------------------------------------------------
 console.log('## Checks\n');
 ['servingBase', 'receivingBase'].forEach(phase => {
+  if (!hasAll(phase)) { console.log('- ' + phase + ': not in this file.'); return; }
   const off = [];
   PLAY_ORDER.forEach(key => lineup.forEach(id => {
     const row = pos[phase][key];
@@ -116,16 +130,19 @@ console.log('## Checks\n');
   console.log('- ' + phase + ': ' + (off.length ? 'NOT at zone spots: ' + off.join('; ') : 'everyone on their zone spot in all six keys.'));
 });
 const diffs = [];
-PLAY_ORDER.forEach(key => players.forEach(p => {
+const bothSwitches = hasAll('servingSwitch') && hasAll('receivingSwitch');
+if (bothSwitches) PLAY_ORDER.forEach(key => players.forEach(p => {
   const a = pos.servingSwitch[key][p.id];
   const b = pos.receivingSwitch[key][p.id];
   if (!same(a, b)) diffs.push('key ' + key + ' ' + p.label + ' ' + JSON.stringify(a) + ' vs ' + JSON.stringify(b));
 }));
-console.log('- servingSwitch vs receivingSwitch: ' + (diffs.length ? diffs.length + ' differences: ' + diffs.join('; ') : 'identical in all six keys.'));
+if (!bothSwitches) console.log('- servingSwitch vs receivingSwitch: not both in this file.');
+else console.log('- servingSwitch vs receivingSwitch: ' + (diffs.length ? diffs.length + ' differences: ' + diffs.join('; ') : 'identical in all six keys.'));
 console.log('');
 
 // --- Role tables ------------------------------------------------------------
 MOVING_PHASES.forEach(phase => {
+  if (!hasAll(phase)) return;
   console.log('## ' + phase + '\n');
   console.log(table(['Key'].concat(columns.map(c => c[0])),
     PLAY_ORDER.map(key => [key].concat(columns.map(c => cell(phase, key, c[1](key)))))));
