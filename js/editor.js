@@ -720,9 +720,10 @@ function renderCourtPlayers() {
       startDrag(e, player.id);
     }, { passive: false });
 
+    // Selection already happened on mousedown/touchstart (startDrag). Selecting
+    // again here would toggle it straight back off after a mouse click.
     g.addEventListener('click', (e) => {
       e.stopPropagation();
-      selectPlayer(player.id);
     });
 
     container.appendChild(g);
@@ -795,7 +796,9 @@ function startDrag(e, playerId) {
   const scaleY = viewBox.height / rect.height;
 
   state.draggingPlayer = playerId;
-  selectPlayer(playerId);
+  // Pressing a player on the court selects it and never deselects it (the
+  // player list toggles). selectPlayer() toggles, so only call it when needed.
+  if (state.selectedPlayer !== playerId) selectPlayer(playerId);
   freezeValidationPanel();
 
   const elements = playerElements[playerId];
