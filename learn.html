@@ -47,7 +47,11 @@
   }
   </script>
   <style>
-    html, body { overflow: auto; overflow-x: hidden; }
+    /* glass-shared.css locks html/body to a fixed-height app shell. Undo it so the window scrolls:
+       overflow-x on body alone passes to the viewport; on html and body together, body became a
+       screen-tall scroll box and phones mis-scrolled the contents links. */
+    html, body { height: auto; overflow: visible; }
+    body { overflow-x: hidden; }
 
     /* ── Hero ────────────────────────────────────── */
     .learn-hero {
@@ -850,7 +854,8 @@
     function revealInStrip(link) {
       if (!tocNav || tocNav.scrollWidth <= tocNav.clientWidth) return;
       const left = link.offsetLeft - tocNav.offsetLeft - (tocNav.clientWidth - link.offsetWidth) / 2;
-      tocNav.scrollTo({ left, behavior: 'smooth' });
+      // instant: a second smooth scroll can cancel the page's smooth scroll to a TOC target
+      tocNav.scrollLeft = left;
     }
     const sections = document.querySelectorAll('.learn-section[id]');
 
@@ -865,7 +870,9 @@
           }
         }
       });
-    }, { rootMargin: '-10% 0px -80% 0px', threshold: 0 });
+    // Band starts at 110px, just below where a contents link lands a section (scroll-margin 72 / 100px),
+    // so the section above it no longer counts as in view.
+    }, { rootMargin: '-110px 0px -70% 0px', threshold: 0 });
 
     sections.forEach(s => observer.observe(s));
 
