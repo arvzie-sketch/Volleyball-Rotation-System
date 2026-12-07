@@ -274,9 +274,11 @@ rotations/
   4-2-L-Middle.json     4-2 with libero replacing back-row middle (not listed in systems.json)
 tools/
   validate-rotation.js  FIVB overlap rule validator for rotation files
-  5-1-analysis.md       Coordinate system and 5-1 pattern analysis
-  4-2-libero-analysis.md  Analysis of both 4-2 libero variants
-  6-2-analysis.md       6-2 system analysis and position derivation
+  position-tables.js    Prints a rotation file as role-grouped position tables
+  positioning-reference.md  Coordinates, phases, FIVB 7.4 and role spots shared by all systems
+  5-1-analysis.md       5-1 position analysis
+  4-2-analysis.md       4-2 position analysis, plus the two libero variants
+  6-2-analysis.md       6-2 position analysis and its derivation from the 5-1
 ```
 
 ## Credits
