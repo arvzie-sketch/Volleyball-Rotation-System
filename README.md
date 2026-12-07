@@ -256,6 +256,8 @@ learn.html              Learn hub
 serve-receive.html
 overlap-rules.html
 quiz.html               Rules quiz with diploma generation
+llms.txt                Site summary and links for AI tools
+_config.yml             GitHub Pages (Jekyll) site name, description and URL
 css/glass-shared.css    Shared design tokens and components
 css/styles.css          Viewer styles
 css/content.css         Guide page styles

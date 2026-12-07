@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-64 -110 1028 1074" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-weight="700">
+<title>6-2 rotation 3 serve receive. H1, the libero and H2 pass.</title>
+<rect x="-64" y="-110" width="1028" height="1074" fill="#ffffff"/>
+<rect x="0" y="0" width="900" height="900" fill="#F4EEE6" stroke="#2d3137" stroke-width="9"/>
+<rect x="-21" y="-78" width="942" height="57" rx="7" fill="#2d3137"/>
+<text x="450" y="-39" text-anchor="middle" font-size="33" fill="#ffffff" letter-spacing="9">NET</text>
+<line x1="0" y1="300" x2="900" y2="300" stroke="#2d3137" stroke-opacity=".45" stroke-width="6"/>
+<circle cx="450" cy="100" r="56" fill="#ffffff" fill-opacity="0.7" stroke="#5f5850" stroke-width="4.2" stroke-dasharray="14.6 10.1"/><text x="450" y="115.2" text-anchor="middle" font-size="43.3" fill="#7a7168">S1</text>
+<circle cx="450" cy="700" r="56" fill="#fff4d6" fill-opacity="0.85" stroke="#B07D1E" stroke-width="4.2" stroke-dasharray="14.6 10.1"/><text x="450" y="715.2" text-anchor="middle" font-size="43.3" fill="#8a6512">S2</text>
+<circle cx="200" cy="100" r="56" fill="#ffffff" fill-opacity="0.7" stroke="#5f5850" stroke-width="4.2" stroke-dasharray="14.6 10.1"/><text x="200" y="115.2" text-anchor="middle" font-size="43.3" fill="#7a7168">H1</text>
+<circle cx="200" cy="600" r="56" fill="#ffffff" fill-opacity="0.7" stroke="#5f5850" stroke-width="4.2" stroke-dasharray="14.6 10.1"/><text x="200" y="616.8" text-anchor="middle" font-size="47.9" fill="#7a7168">L</text>
+<path d="M483 633 Q566 464 536 287" fill="none" stroke="#B07D1E" stroke-width="13" stroke-linecap="round"/><polygon points="528,248 564,291 516,302" fill="#B07D1E"/>
+<path d="M175 171 Q116 332 162 490" fill="none" stroke="#2d3137" stroke-width="13" stroke-linecap="round"/><polygon points="173,525 132,486 179,469" fill="#2d3137"/>
+<path d="M256 650 Q302 690 358 696" fill="none" stroke="#2d3137" stroke-width="13" stroke-linecap="round"/><polygon points="370,697 319,720 321,670" fill="#2d3137"/>
+<circle cx="560" cy="60" r="56" fill="#101316" stroke="#ffffff" stroke-width="6.7"/><text x="560" y="76.9" text-anchor="middle" font-size="48.2" fill="#ffffff">S1</text>
+<circle cx="510" cy="170" r="56" fill="#ffc93c" stroke="#101316" stroke-width="6.2"/><text x="510" y="186.9" text-anchor="middle" font-size="48.2" fill="#101316">S2</text>
+<circle cx="200" cy="600" r="56" fill="#101316" stroke="#ffffff" stroke-width="6.7"/><text x="200" y="616.9" text-anchor="middle" font-size="48.2" fill="#ffffff">H1</text>
+<circle cx="700" cy="600" r="56" fill="#101316" stroke="#ffffff" stroke-width="6.7"/><text x="700" y="616.9" text-anchor="middle" font-size="48.2" fill="#ffffff">H2</text>
+<circle cx="700" cy="140" r="56" fill="#101316" stroke="#ffffff" stroke-width="6.7"/><text x="700" y="156.9" text-anchor="middle" font-size="48.2" fill="#ffffff">M1</text>
+<circle cx="450" cy="700" r="56" fill="#ffffff" stroke="#101316" stroke-width="6.2"/><text x="450" y="718.6" text-anchor="middle" font-size="53.2" fill="#101316">L</text>
+</svg>

@@ -1,0 +1,26 @@
+# Volleyball Rotations
+
+> Volleyball rotation viewer and guides for the 5-1, 4-2 and 6-2 systems: where every player stands in each rotation and phase, serve-receive formations, and the FIVB overlap rules (2025-2028).
+
+Each system guide shows all six rotations as a serve-receive diagram and a position table, generated from the same data the viewer uses.
+
+## Guides
+
+- [5-1 rotation](https://volleyball-rotations.com/5-1-rotation): one setter, five hitters; serve-receive positions for all six rotations
+- [4-2 rotation](https://volleyball-rotations.com/4-2-rotation): two setters, one always setting from the front row
+- [6-2 rotation](https://volleyball-rotations.com/6-2-rotation): two setters who set from the back row, so three front-row hitters
+- [Serve receive](https://volleyball-rotations.com/serve-receive): rally phases, passing formations, who passes in each system
+- [Overlap rules](https://volleyball-rotations.com/overlap-rules): FIVB Rule 7.4 positional faults
+- [Volleyball rotations guide](https://volleyball-rotations.com/learn): court zones, rotation systems, the libero
+
+## Tools
+
+- [Rotation viewer](https://volleyball-rotations.com/): every rotation and phase in 2D or 3D
+- [Lineup editor](https://volleyball-rotations.com/editor): drag players into place; checks the overlap rules
+- [Rules quiz](https://volleyball-rotations.com/quiz)
+
+## Reference
+
+- [Positioning reference](https://volleyball-rotations.com/tools/positioning-reference.html): court coordinates, phases, the position rules and role spots behind every rotation
+- [5-1 cheat sheet (PDF)](https://volleyball-rotations.com/assets/5-1-rotation-cheat-sheet.pdf)
+- [6-2 cheat sheet (PDF)](https://volleyball-rotations.com/assets/6-2-rotation-cheat-sheet.pdf)

@@ -41,7 +41,7 @@ function twoSetterHeading(rot) {
   return rot.setter.label + ' sets from zone ' + rot.setter.zone + ' · ' + ZONE_NAME[rot.setter.zone];
 }
 
-// One entry per guide page. Phase 2 adds the 6-2 and 4-2 rows (see the implementation plan).
+// One entry per guide page.
 //   heading(rot)          the fold's row after "Rotation <key>"; the generator adds
 //                         " · <n> front-row hitters". rot.key; rot.setter = { label, zone } of the setter who sets
 //   passers               'same': the same three pass in every rotation (checked)
@@ -57,11 +57,29 @@ const PAGES = [
     passers: 'same',
     passersSentence: names => 'In the six rotations below, ' + names + ' always pass; the setter, the opposite and the front-row middle stay out of the passing lanes.',
     key: 'S = setter, O = opposite, H = outside hitter, M = middle, L = libero. Dashed circle: base spot. Arrow: the move to the serve-receive spot. Gold: the setter.'
+  },
+  {
+    system: '6-2',
+    data: 'rotations/6-2.json',
+    page: '6-2-rotation.html',
+    heading: twoSetterHeading,
+    passers: 'same',
+    passersSentence: names => 'In the six rotations below, ' + names + ' always pass; both setters and the front-row middle stay out of the passing lanes.',
+    key: 'S1, S2 = setters, H = outside hitter, M = middle, L = libero. Dashed circle: base spot. Arrow: the move to the serve-receive spot. Gold: the setter who sets.'
+  },
+  {
+    system: '4-2',
+    data: 'rotations/4-2.json',
+    page: '4-2-rotation.html',
+    heading: twoSetterHeading,
+    passers: 'back-row',
+    passersSentence: () => 'In the six rotations below, the three back-row players pass, the back-row setter included, and the front row stays at the net.',
+    key: 'S1, S2 = setters, H = outside hitter, M = middle. Dashed circle: base spot. Arrow: the move to the serve-receive spot. Gold: the setter who sets.'
   }
 ];
 
-// The summary on /serve-receive (marker "summary"). Empty until Phase 2 lists the systems, in table order.
-const SUMMARY = { page: 'serve-receive.html', systems: [] };
+// The summary on /serve-receive (marker "summary"). In table order.
+const SUMMARY = { page: 'serve-receive.html', systems: ['5-1', '4-2', '6-2'] };
 
 // ---- small helpers -------------------------------------------------------------------------
 
