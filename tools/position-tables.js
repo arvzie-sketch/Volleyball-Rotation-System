@@ -14,11 +14,12 @@
  */
 
 const fs = require('fs');
+const Rules = require('../js/rotation-rules.js');
 
-const ZONE_SPOT = { 1: [700, 600], 2: [700, 100], 3: [450, 100], 4: [200, 100], 5: [200, 600], 6: [450, 700] };
+const ZONE_SPOT = Rules.ZONE_SPOT;
 const PLAY_ORDER = ['1', '6', '5', '4', '3', '2'];
 const MOVING_PHASES = ['servingServe', 'servingSwitch', 'receivingPass', 'receivingSet', 'receivingAttack', 'receivingSwitch'];
-const FRONT = [2, 3, 4];
+const FRONT = Rules.FRONT_ZONES; // Z4, Z3, Z2: left to right
 
 const file = process.argv[2];
 if (!file) {
@@ -31,38 +32,22 @@ const players = data.players;
 const libero = players.find(p => p.isLibero);
 const label = id => players.find(p => p.id === id).label;
 const role = id => players.find(p => p.id === id).role;
-const onCourt = xy => Array.isArray(xy) && xy[0] >= 0;
+const onCourt = Rules.onCourt;
 const same = (a, b) => a && b && a[0] === b[0] && a[1] === b[1];
 
-// Lineup = player ids in Z1..Z6 for key 1, read from servingBase.
-function readLineup() {
-  const base = pos.servingBase['1'];
-  const fielders = players.filter(p => !p.isLibero).map(p => p.id);
-  const benched = fielders.filter(id => !onCourt(base[id]));
-  return [1, 2, 3, 4, 5, 6].map(z => {
-    const here = fielders.find(id => same(base[id], ZONE_SPOT[z]));
-    if (here) return here;
-    if (benched.length === 1) return benched[0];
-    throw new Error('Cannot read the lineup: nobody at zone ' + z + ' in servingBase key 1');
-  });
+// Lineup = player ids in Z1..Z6 for key 1. js/rotation-rules.js reads it.
+const lineup = Rules.readLineup(players, pos);
+if (!lineup) {
+  console.error('Cannot read the lineup: fewer than six players on court in the key-1 base positions.');
+  process.exit(1);
 }
-const lineup = readLineup();
 
-// Player id in zone z for a given key.
-function playerAt(key, z) {
-  const n = (7 - Number(key)) % 6;
-  return lineup[(z - 1 + n) % 6];
-}
-function zoneOf(key, id) {
-  return [1, 2, 3, 4, 5, 6].find(z => playerAt(key, z) === id);
-}
+// Player id in zone z for a given key, and the reverse.
+const playerAt = (key, z) => Rules.zoneMap(lineup, key)[z];
+const zoneOf = (key, id) => Rules.zoneOf(lineup, key, id);
 
 // Who the libero stands in for in this phase/key (null when the libero is off).
-function replacedBy(phase, key) {
-  if (!libero || !onCourt(pos[phase][key][libero.id])) return null;
-  const out = lineup.find(id => !onCourt(pos[phase][key][id]));
-  return out || null;
-}
+const replacedBy = (phase, key) => Rules.replacedByLibero(players, lineup, pos[phase][key]);
 
 function cell(phase, key, id) {
   const row = pos[phase][key];
@@ -107,7 +92,7 @@ const lineupHeader = ['Key', 'Z1', 'Z2', 'Z3', 'Z4', 'Z5', 'Z6', 'Front row'];
 if (libero) lineupHeader.push('Libero when serving', 'Libero when receiving');
 console.log(table(lineupHeader, PLAY_ORDER.map(key => {
   const r = [key].concat([1, 2, 3, 4, 5, 6].map(z => label(playerAt(key, z))));
-  r.push(FRONT.map(z => label(playerAt(key, z))).reverse().join(', '));
+  r.push(FRONT.map(z => label(playerAt(key, z))).join(', '));
   if (libero) {
     ['servingBase', 'receivingBase'].forEach(phase => {
       const out = replacedBy(phase, key);
