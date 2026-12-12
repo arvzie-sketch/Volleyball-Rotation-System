@@ -499,9 +499,13 @@
         video.playsInline = true;
         video.src = pic.dataset.clip;
         const stop = () => {
+          if (stopCurrent !== stop) return;      // an older clip must not touch a newer one
+          stopCurrent = null;
+          video.pause();
+          video.removeAttribute('src');          // with load(): ends a download still running
+          video.load();
           video.remove();
           pic.classList.remove('playing');
-          if (stopCurrent === stop) stopCurrent = null;
         };
         stopCurrent = stop;
         pic.classList.add('playing');
