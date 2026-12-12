@@ -43,9 +43,9 @@ function row(s) {
           </button>
           <div class="signal-text">
             <h3><span class="signal-no">${s.no}</span>${esc(s.name)}</h3>
+            <p class="signal-meta">${who} &middot; Rule&nbsp;${esc(s.rule)}${link}</p>
             <p>${esc(s.when)}</p>
             <p><strong>Signal:</strong> ${esc(s.how)}</p>
-            <p class="signal-meta">${who} &middot; Rule ${esc(s.rule)}${link}</p>
           </div>
         </article>`;
 }
@@ -53,6 +53,7 @@ function row(s) {
 function inner(data) {
   const nav = `    <nav class="signal-jump" aria-label="Signal groups">
 ${data.groups.map(g => `      <a href="#${g.id}">${esc(g.title)}</a>`).join('\n')}
+      <a href="#referee-duties">1st and 2nd referee</a>
     </nav>`;
   const groups = data.groups.map(g => `    <section class="article-section signal-group" id="${g.id}">
       <h2>${esc(g.title)}</h2>

@@ -50,10 +50,10 @@
           "id": "substitution",
           "name": "Substitution",
           "how": "Turn the forearms around each other in front of the chest.",
-          "when": "A player is being substituted.",
+          "when": "A player is substituted. Stepping into the substitution zone is already the request, so the signal is only for special cases.",
           "first": "special",
           "second": "special",
-          "rule": "15.5"
+          "rule": "15.5, 15.10.3"
         },
         {
           "no": "9",
@@ -96,7 +96,7 @@
           "id": "blocking-fault",
           "name": "Blocking fault or screening",
           "how": "Stretch both arms straight up with the palms facing forward.",
-          "when": "A back-row player or libero takes part in a block, a player blocks the serve, or the serving team hides the serve.",
+          "when": "A back-row player takes part in a completed block, a libero tries to block, a player blocks the serve, or the serving team hides the serve.",
           "first": "yes",
           "second": "yes",
           "rule": "12.5, 14.6"
@@ -136,7 +136,7 @@
           "id": "ball-out",
           "name": "Ball out",
           "how": "Bring both forearms upright with open hands, palms facing yourself.",
-          "when": "The ball lands outside the lines, crosses the net outside the antennas, or touches an antenna or an object outside the court.",
+          "when": "The ball lands outside the lines, crosses to the opponent's court outside the antennas, or touches an antenna or an object outside the court.",
           "first": "yes",
           "second": "yes",
           "rule": "8.4"
@@ -149,7 +149,7 @@
           "when": "A player touched the ball before it went out.",
           "first": "yes",
           "second": "no",
-          "rule": "24.2.2"
+          "rule": "23.3.2.3, 24.2.2"
         },
         {
           "no": "23",
@@ -182,7 +182,7 @@
           "id": "double-contact",
           "name": "Double contact",
           "how": "Hold up two spread fingers.",
-          "when": "A player hits the ball twice in a row.",
+          "when": "A player hits the ball twice in a row, or it touches one part of the body after another. The second is allowed on the team's first hit, in one action.",
           "first": "yes",
           "second": "no",
           "rule": "9.3.4"
@@ -218,17 +218,17 @@
           "id": "reaching-beyond",
           "name": "Reaching beyond the net",
           "how": "Hold a hand above the net, palm facing down.",
-          "when": "A player touches the ball on the opponent's side before their attack hit.",
+          "when": "Before the opponent's attack hit, a player touches the ball or an opponent on the other side of the net. Also shown for attacking the ball over there.",
           "first": "yes",
           "second": "no",
-          "rule": "11.4.1"
+          "rule": "11.4.1, 13.3.1"
         },
         {
           "no": "21",
           "id": "attack-hit-fault",
           "name": "Attack hit fault",
           "how": "Bring the forearm down from above the head, hand open.",
-          "when": "A back-row player attacks from the front zone, or a libero from anywhere, with the ball entirely above the net. Also shown for attacking the opponent's serve that way in the front zone.",
+          "when": "An attack on a ball entirely above the net: by a back-row player in the front zone, by a libero anywhere, on the opponent's serve in the front zone, or after a libero's overhand finger pass from the front zone.",
           "first": "yes",
           "second": "yes",
           "rule": "13.3"
@@ -238,10 +238,10 @@
           "id": "penetration",
           "name": "Penetration into the opponent's court",
           "how": "Point to the center line, or to the line involved.",
-          "when": "A foot goes completely over the center line, the ball crosses under the net, or the server steps on the end line.",
+          "when": "A foot goes completely over the center line, the ball passes under the net, the server steps on the end line, or a player is outside the court when the serve is hit.",
           "first": "yes",
           "second": "yes",
-          "rule": "11.2.2, 12.4.3"
+          "rule": "8.4.5, 11.2.2, 12.4.3"
         }
       ]
     },
@@ -254,7 +254,7 @@
           "id": "misconduct-warning",
           "name": "Misconduct warning",
           "how": "Show a yellow card.",
-          "when": "Minor misconduct. No point is lost.",
+          "when": "Minor misconduct, after a spoken warning. No point is lost.",
           "first": "yes",
           "second": "no",
           "rule": "21.1"
@@ -264,7 +264,7 @@
           "id": "misconduct-penalty",
           "name": "Misconduct penalty",
           "how": "Show a red card.",
-          "when": "Rude conduct. The opponent gets a point and the serve.",
+          "when": "A team member's first rude conduct. The opponent gets a point and the serve.",
           "first": "yes",
           "second": "no",
           "rule": "21.3.1"
@@ -274,7 +274,7 @@
           "id": "expulsion",
           "name": "Expulsion",
           "how": "Show both cards together in one hand.",
-          "when": "The team member is out for the rest of the set.",
+          "when": "Offensive conduct, or a second rude conduct by the same person. They are out for the rest of the set.",
           "first": "yes",
           "second": "no",
           "rule": "21.3.2"
@@ -284,7 +284,7 @@
           "id": "disqualification",
           "name": "Disqualification",
           "how": "Show the cards separately, one in each hand.",
-          "when": "The team member is out for the rest of the match.",
+          "when": "An attack or threat, a second offensive conduct or a third rude conduct by the same person. They are out for the rest of the match.",
           "first": "yes",
           "second": "no",
           "rule": "21.3.3"
