@@ -1,0 +1,315 @@
+{
+  "source": "FIVB Official Volleyball Rules 2025-2028, Diagram 11. Names, rule numbers and who shows each signal follow the rulebook; how and when are our own words. first/second: yes, no or special (special situations only). Pictures: assets/referee-signals/<id>.webp and .mp4.",
+  "groups": [
+    {
+      "id": "running-the-match",
+      "title": "Running the match",
+      "signals": [
+        {
+          "no": "1",
+          "id": "authorization",
+          "name": "Authorization to serve",
+          "how": "Sweep the hand from the serving team's side across the chest, in the direction of the serve.",
+          "when": "Both teams are ready and the server has the ball. The server then has 8 seconds to hit it.",
+          "first": "yes",
+          "second": "no",
+          "rule": "12.3"
+        },
+        {
+          "no": "2",
+          "id": "team-to-serve",
+          "name": "Team to serve",
+          "how": "Extend the arm toward the team that will serve.",
+          "when": "After every rally, to show who serves next.",
+          "first": "yes",
+          "second": "yes",
+          "rule": "22.2.3"
+        },
+        {
+          "no": "3",
+          "id": "change-of-courts",
+          "name": "Change of courts",
+          "how": "Hold one forearm in front of the body and one behind, then swing them around the body.",
+          "when": "After every set except the deciding one, and when a team reaches 8 points in the deciding set.",
+          "first": "yes",
+          "second": "no",
+          "rule": "18.2"
+        },
+        {
+          "no": "4",
+          "id": "time-out",
+          "name": "Time-out",
+          "how": "Make a T: the palm of one hand over the upright fingers of the other. Then point to the team that asked.",
+          "when": "A team asks for a time-out.",
+          "first": "special",
+          "second": "yes",
+          "rule": "15.4.1"
+        },
+        {
+          "no": "5",
+          "id": "substitution",
+          "name": "Substitution",
+          "how": "Turn the forearms around each other in front of the chest.",
+          "when": "A player is substituted. Stepping into the substitution zone is already the request, so the signal is only for special cases.",
+          "first": "special",
+          "second": "special",
+          "rule": "15.5, 15.10.3"
+        },
+        {
+          "no": "9",
+          "id": "end-of-set",
+          "name": "End of set or match",
+          "how": "Cross both forearms on the chest with open hands.",
+          "when": "A team has won the set or the match.",
+          "first": "yes",
+          "second": "special",
+          "rule": "6.2, 6.3"
+        }
+      ]
+    },
+    {
+      "id": "serve-and-positions",
+      "title": "Serve and positions",
+      "signals": [
+        {
+          "no": "10",
+          "id": "ball-not-tossed",
+          "name": "Ball not tossed at the service hit",
+          "how": "Lift the straight arm in front of the body, palm facing up.",
+          "when": "The server hits the ball without tossing or releasing it first.",
+          "first": "yes",
+          "second": "no",
+          "rule": "12.4.1"
+        },
+        {
+          "no": "11",
+          "id": "delay-in-service",
+          "name": "Delay in service",
+          "how": "Hold up eight spread fingers: five on one hand, three on the other.",
+          "when": "The server takes more than 8 seconds after the whistle.",
+          "first": "yes",
+          "second": "no",
+          "rule": "12.4.4"
+        },
+        {
+          "no": "12",
+          "id": "blocking-fault",
+          "name": "Blocking fault or screening",
+          "how": "Stretch both arms straight up with the palms facing forward.",
+          "when": "A back-row player takes part in a completed block, a libero tries to block, a player blocks the serve, or the serving team hides the serve.",
+          "first": "yes",
+          "second": "yes",
+          "rule": "12.5, 14.6"
+        },
+        {
+          "no": "13",
+          "id": "rotation-fault",
+          "name": "Positional or rotational fault",
+          "how": "Draw a circle with the forefinger, pointing down.",
+          "when": "A player is out of position when the serve is hit, or the wrong player serves.",
+          "first": "yes",
+          "second": "yes",
+          "rule": "7.5, 7.7",
+          "link": {
+            "href": "/overlap-rules",
+            "text": "Overlap rules"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ball-in-out",
+      "title": "Ball in, out or touched",
+      "signals": [
+        {
+          "no": "14",
+          "id": "ball-in",
+          "name": "Ball in",
+          "how": "Point one straight arm, fingers included, down at the floor.",
+          "when": "Any part of the ball touches the court or its boundary lines.",
+          "first": "yes",
+          "second": "special",
+          "rule": "8.3"
+        },
+        {
+          "no": "15",
+          "id": "ball-out",
+          "name": "Ball out",
+          "how": "Bring both forearms upright with open hands, palms facing yourself.",
+          "when": "The ball lands outside the lines, crosses to the opponent's court outside the antennas, or touches an antenna or an object outside the court.",
+          "first": "yes",
+          "second": "yes",
+          "rule": "8.4"
+        },
+        {
+          "no": "24",
+          "id": "ball-touched",
+          "name": "Ball touched",
+          "how": "Hold one hand upright and brush the palm of the other over its fingertips.",
+          "when": "A player touched the ball before it went out.",
+          "first": "yes",
+          "second": "no",
+          "rule": "23.3.2.3, 24.2.2"
+        },
+        {
+          "no": "23",
+          "id": "double-fault",
+          "name": "Double fault and replay",
+          "how": "Hold both thumbs up.",
+          "when": "Both teams commit a fault at the same time, or play is stopped by outside interference. The rally is replayed.",
+          "first": "yes",
+          "second": "no",
+          "rule": "6.1.2.2, 17.2"
+        }
+      ]
+    },
+    {
+      "id": "playing-the-ball",
+      "title": "Playing the ball",
+      "signals": [
+        {
+          "no": "16",
+          "id": "catch",
+          "name": "Catch",
+          "how": "Raise the forearm slowly with the palm turned up.",
+          "when": "The ball is caught or thrown instead of rebounding.",
+          "first": "yes",
+          "second": "no",
+          "rule": "9.3.3"
+        },
+        {
+          "no": "17",
+          "id": "double-contact",
+          "name": "Double contact",
+          "how": "Hold up two spread fingers.",
+          "when": "A player hits the ball twice in a row, or it touches one part of the body after another. The second is allowed on the team's first hit, in one action.",
+          "first": "yes",
+          "second": "no",
+          "rule": "9.3.4"
+        },
+        {
+          "no": "18",
+          "id": "four-hits",
+          "name": "Four hits",
+          "how": "Hold up four spread fingers.",
+          "when": "A team hits the ball four times before sending it back.",
+          "first": "yes",
+          "second": "no",
+          "rule": "9.3.1"
+        }
+      ]
+    },
+    {
+      "id": "at-the-net",
+      "title": "At the net",
+      "signals": [
+        {
+          "no": "19",
+          "id": "net-touched",
+          "name": "Net touched",
+          "how": "Point to the side of the net that was touched, using the hand on that side.",
+          "when": "A player touches the net or an antenna while playing the ball, or a serve hits the net and does not cross.",
+          "first": "yes",
+          "second": "yes",
+          "rule": "11.4.4, 12.6.2.1"
+        },
+        {
+          "no": "20",
+          "id": "reaching-beyond",
+          "name": "Reaching beyond the net",
+          "how": "Hold a hand above the net, palm facing down.",
+          "when": "Before the opponent's attack hit, a player touches the ball or an opponent on the other side of the net. Also shown for attacking the ball over there.",
+          "first": "yes",
+          "second": "no",
+          "rule": "11.4.1, 13.3.1"
+        },
+        {
+          "no": "21",
+          "id": "attack-hit-fault",
+          "name": "Attack hit fault",
+          "how": "Bring the forearm down from above the head, hand open.",
+          "when": "An attack on a ball entirely above the net: by a back-row player in the front zone, by a libero anywhere, on the opponent's serve in the front zone, or after a libero's overhand finger pass from the front zone.",
+          "first": "yes",
+          "second": "yes",
+          "rule": "13.3"
+        },
+        {
+          "no": "22",
+          "id": "penetration",
+          "name": "Penetration into the opponent's court",
+          "how": "Point to the center line, or to the line involved.",
+          "when": "A foot goes completely over the center line, the ball passes under the net, the server steps on the end line, or a player is outside the court when the serve is hit.",
+          "first": "yes",
+          "second": "yes",
+          "rule": "8.4.5, 11.2.2, 12.4.3"
+        }
+      ]
+    },
+    {
+      "id": "cards-and-delays",
+      "title": "Cards and delays",
+      "signals": [
+        {
+          "no": "6a",
+          "id": "misconduct-warning",
+          "name": "Misconduct warning",
+          "how": "Show a yellow card.",
+          "when": "Minor misconduct, after a spoken warning. No point is lost.",
+          "first": "yes",
+          "second": "no",
+          "rule": "21.1"
+        },
+        {
+          "no": "6b",
+          "id": "misconduct-penalty",
+          "name": "Misconduct penalty",
+          "how": "Show a red card.",
+          "when": "A team member's first rude conduct. The opponent gets a point and the serve.",
+          "first": "yes",
+          "second": "no",
+          "rule": "21.3.1"
+        },
+        {
+          "no": "7",
+          "id": "expulsion",
+          "name": "Expulsion",
+          "how": "Show both cards together in one hand.",
+          "when": "Offensive conduct, or a second rude conduct by the same person. They are out for the rest of the set.",
+          "first": "yes",
+          "second": "no",
+          "rule": "21.3.2"
+        },
+        {
+          "no": "8",
+          "id": "disqualification",
+          "name": "Disqualification",
+          "how": "Show the cards separately, one in each hand.",
+          "when": "An attack or threat, a second offensive conduct or a third rude conduct by the same person. They are out for the rest of the match.",
+          "first": "yes",
+          "second": "no",
+          "rule": "21.3.3"
+        },
+        {
+          "no": "25a",
+          "id": "delay-warning",
+          "name": "Delay warning",
+          "how": "Cover the wrist with a yellow card.",
+          "when": "A team's first delay in the match.",
+          "first": "yes",
+          "second": "no",
+          "rule": "16.2.2"
+        },
+        {
+          "no": "25b",
+          "id": "delay-penalty",
+          "name": "Delay penalty",
+          "how": "Cover the wrist with a red card.",
+          "when": "Every later delay by the same team. The opponent gets a point and the serve.",
+          "first": "yes",
+          "second": "no",
+          "rule": "16.2.3"
+        }
+      ]
+    }
+  ]
+}

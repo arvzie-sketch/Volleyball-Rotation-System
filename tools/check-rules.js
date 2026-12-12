@@ -183,6 +183,11 @@ let stale;
 try { stale = require('./build-guides.js').check(); } catch (e) { stale = ['build-guides: ' + e.message]; }
 check('guide pages match the rotation files (run node tools/build-guides.js)', stale, []);
 
+// Part 4: the referee signals page matches data/referee-signals.json and has every picture.
+let signals;
+try { signals = require('./build-signals.js').check(); } catch (e) { signals = ['build-signals: ' + e.message]; }
+check('referee signals page matches its data (run node tools/build-signals.js)', signals, []);
+
 if (failed) {
   console.log(`\n${failed} check(s) FAILED.`);
   process.exit(1);
