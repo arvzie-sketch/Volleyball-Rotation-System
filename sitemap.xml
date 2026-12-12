@@ -12,7 +12,7 @@
   </url>
   <url>
     <loc>https://volleyball-rotations.com/learn</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
@@ -32,7 +32,7 @@
   </url>
   <url>
     <loc>https://volleyball-rotations.com/overlap-rules</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
@@ -44,5 +44,10 @@
     <loc>https://volleyball-rotations.com/6-2-rotation</loc>
     <lastmod>2026-12-07</lastmod>
     <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://volleyball-rotations.com/referee-signals</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.8</priority>
   </url>
 </urlset>
